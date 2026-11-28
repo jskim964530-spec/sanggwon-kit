@@ -13,16 +13,17 @@ const BASE = "http://openapi.seoul.go.kr:8088";
 type Row = Record<string, string>;
 type Spot = { id: string; 이름: string; lon: number; lat: number; 거리: number };
 
+// 이 교통량 API는 json을 받지 않고 xml로만 답합니다. <row>…</row>를 꺼내 { 이름: 값 }으로 바꿉니다.
 async function seoul(key: string, service: string, rest: string): Promise<Row[]> {
-  const r = await fetch(`${BASE}/${key}/json/${service}/1/1000/${rest}`, { cache: "no-store" });
+  const r = await fetch(`${BASE}/${key}/xml/${service}/1/1000/${rest}`, { cache: "no-store" });
   const text = await r.text();
-  let j: Record<string, { row?: Row[]; RESULT?: { CODE?: string; MESSAGE?: string } } & { CODE?: string; MESSAGE?: string }>;
-  try { j = JSON.parse(text); } catch { throw new Error("서울 열린데이터광장 응답을 못 읽었어요. 키가 맞는지 확인하세요."); }
-  const body = j[service];
-  if (body?.row) return body.row;
-  const res = body?.RESULT ?? j.RESULT;
-  if (res?.CODE === "INFO-200") return []; // 데이터 없음
-  throw new Error(`서울 열린데이터광장 오류 ${res?.CODE ?? ""}: ${res?.MESSAGE ?? text.slice(0, 120)}`);
+  const rows = [...text.matchAll(/<row>([\s\S]*?)<\/row>/g)].map((m) =>
+    Object.fromEntries([...m[1].matchAll(/<(\w+)>([^<]*)<\/\1>/g)].map((f) => [f[1], f[2].trim()])));
+  if (rows.length) return rows;
+  const code = text.match(/<CODE>([^<]*)<\/CODE>/)?.[1] ?? "";
+  if (code === "INFO-000" || code === "INFO-200") return []; // 데이터 없음
+  const msg = text.match(/<MESSAGE>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/MESSAGE>/)?.[1]?.trim() ?? text.slice(0, 120);
+  throw new Error(`서울 열린데이터광장 오류 ${code}: ${msg}${code === "INFO-100" ? " (SEOUL_KEY가 맞는지 확인하세요)" : ""}`);
 }
 
 // 서울시 좌표(GRS80 TM 중부원점, 미터) → 경도·위도
