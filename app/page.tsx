@@ -17,6 +17,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type * as MLGL from "maplibre-gl";
 import { Revenue } from "./revenue";
 import { Insight } from "./insight";
+import { Traffic } from "./traffic";
 import { api, type KeyStatus } from "@/lib/keys";
 import { dormMass, findZone, outerRing, rectRing, ringArea, shrinkRing, FLOOR_H, ROOM_M2, ZONES_SOURCE, type Mass, type Zone } from "@/lib/zoning";
 
@@ -91,7 +92,7 @@ export default function Page() {
   const mapRef = useRef<MLGL.Map | null>(null);
 
   // ① 서버(Vercel 환경변수)에 키가 들어 있는지만 확인합니다. 키 값은 화면으로 안 옵니다.
-  const [saved, setSaved] = useState<KeyStatus>({ vworld: false, datagokr: false });
+  const [saved, setSaved] = useState<KeyStatus>({ vworld: false, datagokr: false, seoul: false });
   const savedRef = useRef(saved);
   useEffect(() => {
     fetch("/api/keys").then((r) => r.json()).then((k: KeyStatus) => { savedRef.current = k; setSaved(k); analyzeRef.current(); }).catch(() => analyzeRef.current());
@@ -399,6 +400,7 @@ export default function Page() {
           <p className="note" style={{ margin: 0 }}>
             VWorld <span className={saved.vworld ? "ok" : "no"}>{saved.vworld ? "연결됨" : "없음"}</span>
             {"  "}공공데이터포털 <span className={saved.datagokr ? "ok" : "no"}>{saved.datagokr ? "연결됨" : "없음 · 샘플 사용"}</span>
+            {"  "}서울 교통량 <span className={saved.seoul ? "ok" : "no"}>{saved.seoul ? "연결됨" : "없음"}</span>
           </p>
           <p className="note">키는 Vercel 환경변수에 들어 있어요. 화면에는 안 보입니다.</p>
         </section>
@@ -443,6 +445,8 @@ export default function Page() {
             </ol>
           </section>
         )}
+        {/* ④ 시간대별 교통량 (app/traffic.tsx) */}
+        {source && <Traffic center={center} hasKey={!!saved.seoul} map={mapRef.current} />}
         </>}
 
         {tab === "규모" && <ParcelPanel parcel={parcel} busy={pBusy} msg={pMsg} hasKey={!!saved.vworld} onSample={() => { setPMsg(""); showSample(); }} />}

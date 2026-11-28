@@ -12,6 +12,7 @@
 - `app/api/vworld/route.ts` VWorld API 통로. 화면에서는 `/api/vworld?path=...`로만 부릅니다.
 - `app/api/vworld-tile/route.ts` VWorld 배경지도 타일 통로.
 - `app/api/stores/route.ts` 공공데이터포털 상가(상권)정보 storeListInRadius 통로. 응답을 샘플 파일과 같은 모양(이름·대분류·중분류·소분류·층·지번주소·lon·lat)으로 바꿔 돌려줍니다.
+- `app/api/traffic/route.ts` 서울 열린데이터광장 교통량 조사자료 통로(키 `SEOUL_KEY`). 가까운 조사 지점 3곳 + 0~23시 대수. 화면은 `app/traffic.tsx` 카드.
 - `public/data/stores.json` 신림동 1573-28 반경 500m 상가 848곳 샘플. 공공데이터포털 키가 없을 때 씁니다.
 - `public/data/permits.json` 신림동 건축 허가 969건, `trades.json` 땅 실거래 568건. `permits.json`을 지도에 찍으려면 `지번주소`를 `/api/vworld?path=req/address&service=address&request=getcoord&version=2.0&crs=epsg:4326&type=parcel&format=json&address=...`로 좌표로 바꿔야 합니다(`api()`로 부르기). 969건을 한꺼번에 부르지 말고 걸러서 수십 건만. `trades.json`의 지번은 `5**`처럼 가려져 있어 표나 막대로 보여 주세요.
 - 지도 객체는 `mapRef.current` (개발자 도구에서는 `window.__map`).

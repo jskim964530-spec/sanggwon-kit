@@ -5,5 +5,6 @@ export function GET() {
   return Response.json({
     vworld: !!process.env.VWORLD_KEY,
     datagokr: !!process.env.DATA_GO_KR_KEY,
+    seoul: !!process.env.SEOUL_KEY,
   });
 }
