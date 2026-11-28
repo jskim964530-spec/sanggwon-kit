@@ -118,3 +118,14 @@ input.num:focus { border-color: var(--ink); }
 .maplibregl-popup-content small { color: var(--ink-3); }
 .panel > .note { margin: 0 0 14px; }
 .panel section > .note + button { margin-top: 10px; }
+
+/* 시간대별 교통량 (app/traffic.tsx) */
+.traffic .radius button small { opacity: .7; margin-left: 2px; }
+.hours { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 110px; align-items: end; margin-top: 12px; }
+.hours .col { height: 100%; display: flex; align-items: flex-end; }
+.hours .col span { display: block; width: 100%; min-height: 1px; background: #2e86ab; border-radius: 2px 2px 0 0; }
+.hours .col.peak span { background: #e4572e; }
+.hours .col:hover span { opacity: .75; }
+.hours-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); margin-top: 4px; }
+.traffic-pin { font-size: 20px; cursor: pointer; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+.traffic .radius button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
